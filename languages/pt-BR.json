@@ -135,6 +135,10 @@
             "SheetMode": "Modo da ficha",
             "DescriptionChanged": "descrição alterada",
             "ShowFull": "Mostrar o texto todo",
+            "GMOnly": {
+                "Secret": "Visível só para o Mestre: o texto secreto mudou, todas as alterações estão abaixo",
+                "Unidentified": "Visível só para o Mestre: o item não está identificado"
+            },
             "HP": {
                 "Value": "PV",
                 "Max": "PV máx.",
@@ -149,6 +153,7 @@
             "Disabled": "desativado",
             "Added": "adicionado",
             "Deleted": "removido",
+            "Expired": "expirado",
             "Identified": "identificado",
             "Unidentified": "não identificado",
             "MemberAdded": "adicionado",

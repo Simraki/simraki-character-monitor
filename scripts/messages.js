@@ -1,19 +1,20 @@
-import { KIND_META, MODULE_ID } from './config.js'
+import { KIND_META, MODULE_ID, VISIBILITY_MODE } from './config.js'
 import { buildEntryHtml } from './render.js'
 import { actorDisplayName, getSetting, getWhisperRecipients } from './utils.js'
 
 export const MessageWriter = {
     async post(actor, entries) {
-        if (!entries.length) return []
-
         const name = actorDisplayName(actor)
-        const data = entries.map((entry) => {
+        const ids = entries.map(() => foundry.utils.randomID()).sort()
+        const data = entries.map((entry, index) => {
+            const mode = entry.gmOnly ? VISIBILITY_MODE.GM : getSetting(KIND_META[entry.kind].setting)
             return {
+                _id: ids[index],
                 content: buildEntryHtml(actor.uuid, name, entry),
-                whisper: getWhisperRecipients(getSetting(KIND_META[entry.kind].setting), actor),
-                flags: { [MODULE_ID]: { name, entry } },
+                whisper: getWhisperRecipients(mode, actor),
+                flags: { [MODULE_ID]: { name, entry: { by: entry.by, ts: entry.ts } } },
             }
         })
-        return foundry.documents.ChatMessage.implementation.createDocuments(data)
+        await foundry.documents.ChatMessage.implementation.createDocuments(data, { keepId: true })
     },
 }

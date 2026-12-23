@@ -28,7 +28,11 @@ function formatDelta(delta) {
     return `${delta > 0 ? '+' : '-'}${formatNumber(Math.abs(delta))}`
 }
 
-const link = (ref, label) => escapeHtml(ref ? uuidLink(ref, label) : label)
+/** Escapes text and breaks enricher syntax ([[…]], @UUID[…], &Reference[…]) with U+2060, so chat shows it as is. */
+const plain = (value) => escapeHtml(String(value ?? '').replace(/[@&](?=\w+\[)|\[(?=\[)/g, '$&\u2060'))
+
+// Labels are already truncated by the monitors
+const link = (ref, label) => (ref ? escapeHtml(uuidLink(ref, label, String)) : plain(label))
 
 /**
  * Values and delta of a numeric change.
@@ -55,7 +59,7 @@ function numberParts(entry) {
 }
 
 function transValue(text, ref) {
-    return ref ? link(ref, text) : escapeHtml(text || '-')
+    return ref ? link(ref, text) : plain(text || '-')
 }
 
 function splitContext(text, head, tail) {
@@ -72,21 +76,21 @@ function diffHtml(diff) {
     const showFull = `${MODULE_ID}.ChatMessage.ShowFull`
     return diff.ops
         .map(([op, text], index) => {
-            if (op === OP.ADD) return `<ins>${escapeHtml(text)}</ins>`
-            if (op === OP.DEL) return `<del>${escapeHtml(text)}</del>`
+            if (op === OP.ADD) return `<ins>${plain(text)}</ins>`
+            if (op === OP.DEL) return `<del>${plain(text)}</del>`
 
             const head = index === 0 ? 0 : CONTEXT_WORDS
             const tail = index === last ? 0 : CONTEXT_WORDS
             const split = last > 0 && splitContext(text, head, tail)
-            if (!split) return escapeHtml(text)
+            if (!split) return plain(text)
 
             const [before, hidden, after] = split
             const mark = head && tail ? ' … ' : head ? ' …' : '… '
             return (
-                escapeHtml(before) +
+                plain(before) +
                 `<span class="scm-gap" tabindex="0" data-tooltip="${showFull}" aria-label="${escapeHtml(_loc(showFull))}">${mark}</span>` +
-                `<span class="scm-more">${escapeHtml(hidden)}</span>` +
-                escapeHtml(after)
+                `<span class="scm-more">${plain(hidden)}</span>` +
+                plain(after)
             )
         })
         .join('')
@@ -113,9 +117,13 @@ function mainHtml(entry) {
                 `<b class="scm-now">${transValue(entry.to, entry.toRef)}</b></span>`
             )
         case 'state':
-            return `<span class="scm-text">${label}</span><span class="scm-nums"><span class="scm-state">${escapeHtml(entry.text)}</span></span>`
-        default:
-            return `<span class="scm-text">${label} <span class="scm-soft">${_loc(`${MODULE_ID}.ChatMessage.DescriptionChanged`)}</span></span>`
+            return `<span class="scm-text">${label}</span><span class="scm-nums"><span class="scm-state">${plain(entry.text)}</span></span>`
+        default: {
+            const reason = entry.gmOnly
+                ? `<span class="scm-reason"><i class="fa-solid fa-eye-slash" aria-hidden="true"></i> ${escapeHtml(_loc(`${MODULE_ID}.ChatMessage.GMOnly.${entry.gmOnly}`))}</span>`
+                : ''
+            return `<span class="scm-text">${label} <span class="scm-soft">${_loc(`${MODULE_ID}.ChatMessage.DescriptionChanged`)}</span>${reason}</span>`
+        }
     }
 }
 

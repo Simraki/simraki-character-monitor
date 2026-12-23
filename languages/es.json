@@ -135,6 +135,10 @@
             "SheetMode": "Modo de hoja",
             "DescriptionChanged": "descripción cambiada",
             "ShowFull": "Mostrar todo el texto",
+            "GMOnly": {
+                "Secret": "Solo lo ve el DM: ha cambiado el texto secreto, abajo están todos los cambios",
+                "Unidentified": "Solo lo ve el DM: el objeto está sin identificar"
+            },
             "HP": {
                 "Value": "PG",
                 "Max": "PG máx.",
@@ -149,6 +153,7 @@
             "Disabled": "desactivado",
             "Added": "añadido",
             "Deleted": "eliminado",
+            "Expired": "expirado",
             "Identified": "identificado",
             "Unidentified": "sin identificar",
             "MemberAdded": "añadido",

@@ -135,6 +135,10 @@
             "SheetMode": "Sheet mode",
             "DescriptionChanged": "description changed",
             "ShowFull": "Show full text",
+            "GMOnly": {
+                "Secret": "Only the GM sees this: secret text changed, all edits are below",
+                "Unidentified": "Only the GM sees this: the item is unidentified"
+            },
             "HP": {
                 "Value": "HP",
                 "Max": "Max HP",
@@ -149,6 +153,7 @@
             "Disabled": "disabled",
             "Added": "added",
             "Deleted": "removed",
+            "Expired": "expired",
             "Identified": "identified",
             "Unidentified": "unidentified",
             "MemberAdded": "added",

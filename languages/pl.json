@@ -135,6 +135,10 @@
             "SheetMode": "Tryb karty",
             "DescriptionChanged": "opis zmieniony",
             "ShowFull": "Pokaż cały tekst",
+            "GMOnly": {
+                "Secret": "Widoczne tylko dla MG: zmieniono tajny tekst, wszystkie zmiany poniżej",
+                "Unidentified": "Widoczne tylko dla MG: przedmiot jest niezidentyfikowany"
+            },
             "HP": {
                 "Value": "PW",
                 "Max": "Maks. PW",
@@ -149,6 +153,7 @@
             "Disabled": "wyłączono",
             "Added": "dodano",
             "Deleted": "usunięto",
+            "Expired": "wygasł",
             "Identified": "zidentyfikowano",
             "Unidentified": "niezidentyfikowany",
             "MemberAdded": "dodano",

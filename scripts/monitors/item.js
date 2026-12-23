@@ -2,8 +2,8 @@ import { BaseMonitor } from './base.js'
 import { Logger } from '../logger.js'
 import { diffWords, htmlToText } from '../diff.js'
 import { numeric, state, transition } from '../entries.js'
-import { isMonitorEnabled, truncateName, will } from '../utils.js'
-import { MODULE_ID, SETTING } from '../config.js'
+import { getSetting, isMonitorEnabled, truncateName, will } from '../utils.js'
+import { MODULE_ID, SETTING, VISIBILITY_MODE } from '../config.js'
 
 export class ItemMonitor extends BaseMonitor {
     init() {
@@ -22,55 +22,61 @@ export class ItemMonitor extends BaseMonitor {
         const stash = {}
         const sys = item.system
 
-        if (item.type === 'class' && isMonitorEnabled(SETTING.MONITOR_LEVEL) && will(update, 'system.levels')) {
+        if (item.type === 'class' && will(update, 'system.levels') && isMonitorEnabled(SETTING.MONITOR_LEVEL)) {
             stash.classLevels = sys.levels
         }
 
         if ('isAdvancement' in options) return stash
 
-        if (isMonitorEnabled(SETTING.MONITOR_ITEM_QUANTITY) && will(update, 'system.quantity')) {
+        if (will(update, 'system.quantity') && isMonitorEnabled(SETTING.MONITOR_ITEM_QUANTITY)) {
             stash.quantity = sys.quantity
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_ITEM_EQUIP) && will(update, 'system.equipped')) {
+        if (will(update, 'system.equipped') && isMonitorEnabled(SETTING.MONITOR_ITEM_EQUIP)) {
             stash.equipped = sys.equipped
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_ITEM_CONTAINER) && will(update, 'system.container')) {
+        if (will(update, 'system.container') && isMonitorEnabled(SETTING.MONITOR_ITEM_CONTAINER)) {
             stash.container = sys.container ?? null
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_ITEM_ATTUNE) && will(update, 'system.attuned')) {
+        if (will(update, 'system.attuned') && isMonitorEnabled(SETTING.MONITOR_ITEM_ATTUNE)) {
             stash.attuned = sys.attuned
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_SPELL_PREP) && item.type === 'spell' && will(update, 'system.prepared')) {
+        if (item.type === 'spell' && will(update, 'system.prepared') && isMonitorEnabled(SETTING.MONITOR_SPELL_PREP)) {
             stash.prepared = Number(sys.prepared ?? 0)
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_ITEM_CHARGES) && sys.uses && will(update, 'system.uses')) {
+        if (sys.uses && will(update, 'system.uses') && isMonitorEnabled(SETTING.MONITOR_ITEM_CHARGES)) {
             stash.uses = foundry.utils.deepClone(sys.uses)
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_ITEM_IDENTIFY) && will(update, 'system.identified')) {
+        if (sys.activities && will(update, 'system.activities') && isMonitorEnabled(SETTING.MONITOR_ITEM_CHARGES)) {
+            stash.activityUses = {}
+            for (const { id, uses } of sys.activities) {
+                if (uses) stash.activityUses[id] = { value: uses.value, max: uses.max }
+            }
+        }
+
+        if (will(update, 'system.identified') && isMonitorEnabled(SETTING.MONITOR_ITEM_IDENTIFY)) {
             stash.identified = sys.identified
             stash.identifiedName = item.name
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_ITEM_NAME_DESC)) {
-            if (will(update, 'system.description.value')) {
-                stash.description = sys.description?.value ?? ''
-            }
-            if (will(update, 'name')) {
-                stash.name = item.name
-            }
+        if (will(update, 'system.description.value') && isMonitorEnabled(SETTING.MONITOR_ITEM_NAME_DESC)) {
+            stash.description = sys.description?.value ?? ''
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_CURRENCY) && will(update, 'system.currency')) {
+        if (will(update, 'name') && isMonitorEnabled(SETTING.MONITOR_ITEM_NAME_DESC)) {
+            stash.name = item.name
+        }
+
+        if (will(update, 'system.currency') && isMonitorEnabled(SETTING.MONITOR_CURRENCY)) {
             stash.currency = foundry.utils.deepClone(sys.currency)
         }
 
-        if (isMonitorEnabled(SETTING.MONITOR_HIT_DICE) && item.type === 'class' && will(update, 'system.hd.spent')) {
+        if (item.type === 'class' && will(update, 'system.hd.spent') && isMonitorEnabled(SETTING.MONITOR_HIT_DICE)) {
             stash.hitDiceSpent = sys.hd.spent
         }
 
@@ -83,14 +89,13 @@ export class ItemMonitor extends BaseMonitor {
         const itemName = truncateName(item.name)
         const ref = item.uuid
 
-        const log = (settingKey, entry) => Logger.log(actor, settingKey, entry)
+        const log = (entry) => Logger.log(actor, entry)
         const word = (key) => _loc(`${MODULE_ID}.ChatMessage.${key}`)
 
         /* Level */
         if (old.classLevels !== undefined && sys.levels !== old.classLevels) {
             log(
-                SETTING.MONITOR_LEVEL,
-                numeric('level', `level:${ref}`, `${_loc('DND5E.Level')} (${itemName})`, old.classLevels, sys.levels, {
+                numeric('level', `${_loc('DND5E.Level')} (${itemName})`, old.classLevels, sys.levels, {
                     ref,
                 }),
             )
@@ -99,8 +104,7 @@ export class ItemMonitor extends BaseMonitor {
         /* Quantity */
         if (old.quantity !== undefined && sys.quantity !== old.quantity) {
             log(
-                SETTING.MONITOR_ITEM_QUANTITY,
-                numeric('quantity', `qty:${ref}`, itemName, old.quantity, sys.quantity, {
+                numeric('quantity', itemName, old.quantity, sys.quantity, {
                     ref,
                 }),
             )
@@ -109,10 +113,8 @@ export class ItemMonitor extends BaseMonitor {
         /* Equip */
         if (old.equipped !== undefined && sys.equipped !== old.equipped) {
             log(
-                SETTING.MONITOR_ITEM_EQUIP,
-                state('equip', `equip:${ref}`, itemName, word(sys.equipped ? 'Equipped' : 'Unequipped'), {
+                state('equip', itemName, word(sys.equipped ? 'Equipped' : 'Unequipped'), {
                     ref,
-                    on: !!sys.equipped,
                 }),
             )
         }
@@ -125,19 +127,11 @@ export class ItemMonitor extends BaseMonitor {
                 const containerName = (id) =>
                     container(id) ? truncateName(container(id).name) : _loc('DND5E.Inventory')
                 log(
-                    SETTING.MONITOR_ITEM_CONTAINER,
-                    transition(
-                        'container',
-                        `cont:${ref}`,
-                        itemName,
-                        containerName(old.container),
-                        containerName(curr),
-                        {
-                            ref,
-                            fromRef: container(old.container)?.uuid,
-                            toRef: container(curr)?.uuid,
-                        },
-                    ),
+                    transition('container', itemName, containerName(old.container), containerName(curr), {
+                        ref,
+                        fromRef: container(old.container)?.uuid,
+                        toRef: container(curr)?.uuid,
+                    }),
                 )
             }
         }
@@ -145,10 +139,8 @@ export class ItemMonitor extends BaseMonitor {
         /* Attunement */
         if (old.attuned !== undefined && sys.attuned !== old.attuned) {
             log(
-                SETTING.MONITOR_ITEM_ATTUNE,
-                state('attune', `attune:${ref}`, itemName, word(sys.attuned ? 'Attuned' : 'AttunementBroken'), {
+                state('attune', itemName, word(sys.attuned ? 'Attuned' : 'AttunementBroken'), {
                     ref,
-                    on: !!sys.attuned,
                 }),
             )
         }
@@ -160,52 +152,41 @@ export class ItemMonitor extends BaseMonitor {
                 const level = sys.level === undefined ? '' : ` (${CONFIG.DND5E.spellLevels?.[sys.level] ?? sys.level})`
                 const spellState = ['Unprepared', 'Prepared', 'AlwaysPrepared'][curr] ?? 'Prepared'
                 log(
-                    SETTING.MONITOR_SPELL_PREP,
-                    state(
-                        'prep',
-                        `prep:${ref}`,
-                        `${itemName}${level}`,
-                        _loc(`DND5E.SPELLCASTING.STATES.${spellState}`),
-                        {
-                            ref,
-                            on: curr > 0,
-                        },
-                    ),
-                )
-            }
-        }
-
-        /* Uses / Charges */
-        if (old.uses) {
-            const prev = old.uses
-            const curr = sys.uses
-            if (curr && (curr.value !== prev.value || curr.max !== prev.max)) {
-                log(
-                    SETTING.MONITOR_ITEM_CHARGES,
-                    numeric('charges', `uses:${ref}`, itemName, prev.value ?? 0, curr.value ?? 0, {
+                    state('prep', `${itemName}${level}`, _loc(`DND5E.SPELLCASTING.STATES.${spellState}`), {
                         ref,
-                        max: curr.max ?? 0,
-                        oldMax: prev.max ?? 0,
                     }),
                 )
             }
         }
 
+        /* Uses / Charges */
+        const logUses = (label, prev, curr) => {
+            if (!curr || (curr.value === prev.value && curr.max === prev.max)) return
+            log(
+                numeric('charges', label, prev.value ?? 0, curr.value ?? 0, {
+                    ref,
+                    max: curr.max || 0,
+                    oldMax: prev.max || 0,
+                }),
+            )
+        }
+        if (old.uses) logUses(itemName, old.uses, sys.uses)
+        for (const id in old.activityUses) {
+            const activity = sys.activities.get(id)
+            const label = sys.identified === false ? itemName : `${itemName}: ${truncateName(activity?.name)}`
+            logUses(label, old.activityUses[id], activity?.uses)
+        }
+
         /* Rename */
         if (old.name && item.name !== old.name) {
-            log(
-                SETTING.MONITOR_ITEM_NAME_DESC,
-                transition('rename', `name:${ref}`, word('ItemName'), truncateName(old.name), itemName, { toRef: ref }),
-            )
+            log(transition('rename', word('ItemName'), truncateName(old.name), itemName, { toRef: ref }))
         }
 
         /* Identify */
         if (old.identified !== undefined && Boolean(sys.identified) !== old.identified) {
             log(
-                SETTING.MONITOR_ITEM_IDENTIFY,
                 transition(
                     'identify',
-                    `ident:${ref}`,
                     word(sys.identified ? 'Identified' : 'Unidentified'),
                     truncateName(old.identifiedName),
                     itemName,
@@ -214,19 +195,24 @@ export class ItemMonitor extends BaseMonitor {
             )
         }
 
-        /* Description: a word diff */
+        /* Description: a word diff. Text that players must not see goes to the GMs in a separate message */
         if (old.description !== undefined) {
             const curr = sys.description?.value ?? ''
             if (curr !== old.description) {
-                const diff = diffWords(htmlToText(old.description), htmlToText(curr))
-                if (diff.add || diff.del) {
-                    log(SETTING.MONITOR_ITEM_NAME_DESC, {
-                        kind: 'description',
-                        key: `desc:${ref}`,
-                        label: itemName,
-                        ref,
-                        diff,
-                    })
+                const before = htmlToText(old.description)
+                const after = htmlToText(curr)
+                const logDiff = (part, gmOnly) => {
+                    const diff = diffWords(before[part], after[part])
+                    if (diff.add || diff.del) log({ kind: 'description', label: itemName, ref, diff, gmOnly })
+                }
+
+                if (getSetting(SETTING.MONITOR_ITEM_NAME_DESC) === VISIBILITY_MODE.GM) {
+                    logDiff('full')
+                } else if (sys.identified === false) {
+                    logDiff('full', 'Unidentified')
+                } else {
+                    logDiff('open')
+                    if (before.secret !== after.secret) logDiff('full', 'Secret')
                 }
             }
         }
@@ -240,7 +226,7 @@ export class ItemMonitor extends BaseMonitor {
                 const n = curr[c] ?? 0
                 if (p === n) continue
                 const label = `${itemName}: ${CONFIG.DND5E.currencies[c]?.label ?? c}`
-                log(SETTING.MONITOR_CURRENCY, numeric('currency', `cur:${ref}:${c}`, label, p, n, { ref }))
+                log(numeric('currency', label, p, n, { ref }))
             }
         }
 
@@ -251,8 +237,7 @@ export class ItemMonitor extends BaseMonitor {
                 const max = sys.hd.max
                 const label = `${itemName} (${_loc('DND5E.HITDICE.Abbreviation')} ${sys.hd.denomination})`
                 log(
-                    SETTING.MONITOR_HIT_DICE,
-                    numeric('hitDice', `hd:${ref}`, label, max - old.hitDiceSpent, max - curr, {
+                    numeric('hitDice', label, max - old.hitDiceSpent, max - curr, {
                         ref,
                         max,
                         oldMax: max,
@@ -270,37 +255,38 @@ export class ItemMonitor extends BaseMonitor {
 
         Logger.log(
             actor,
-            SETTING.MONITOR_ITEM_QUANTITY,
-            state('item', `item:${item.uuid}`, truncateName(item.name), qty > 1 ? `${action} ×${qty}` : action, {
-                on: isCreation,
+            state('item', truncateName(item.name), qty > 1 ? `${action} ×${qty}` : action, {
                 ref: isCreation ? item.uuid : undefined,
             }),
         )
     }
 
     _trackClassLevel(item, actor, isCreation) {
-        if (item.type !== 'class' || !isMonitorEnabled(SETTING.MONITOR_LEVEL)) return
-
         const currLvl = item.system?.levels
         if (currLvl === undefined || currLvl === null) return
 
         const prev = isCreation ? 0 : currLvl
         const curr = isCreation ? currLvl : 0
 
-        Logger.log(
-            actor,
-            SETTING.MONITOR_LEVEL,
-            numeric('level', `level:${item.uuid}`, `${_loc('DND5E.Level')} (${truncateName(item.name)})`, prev, curr),
-        )
+        Logger.log(actor, numeric('level', `${_loc('DND5E.Level')} (${truncateName(item.name)})`, prev, curr))
+    }
+
+    _trackItem(item, actor, isCreation) {
+        // Hidden spell copies that dnd5e keeps for Cast activities
+        if (item.getFlag('dnd5e', 'cachedFor')) return
+
+        if (item.type === 'class' && isMonitorEnabled(SETTING.MONITOR_LEVEL)) {
+            this._trackClassLevel(item, actor, isCreation)
+        } else {
+            this._trackItemQuantity(item, actor, isCreation)
+        }
     }
 
     async onCreateEntity(item, actor) {
-        this._trackItemQuantity(item, actor, true)
-        this._trackClassLevel(item, actor, true)
+        this._trackItem(item, actor, true)
     }
 
     async onDeleteEntity(item, actor) {
-        this._trackItemQuantity(item, actor, false)
-        this._trackClassLevel(item, actor, false)
+        this._trackItem(item, actor, false)
     }
 }

@@ -135,6 +135,10 @@
             "SheetMode": "시트 모드",
             "DescriptionChanged": "설명 변경됨",
             "ShowFull": "전체 텍스트 보기",
+            "GMOnly": {
+                "Secret": "GM에게만 표시: 비밀 텍스트가 변경됨, 모든 변경 내용은 아래에 있음",
+                "Unidentified": "GM에게만 표시: 미감정 아이템"
+            },
             "HP": {
                 "Value": "HP",
                 "Max": "최대 HP",
@@ -149,6 +153,7 @@
             "Disabled": "비활성",
             "Added": "추가됨",
             "Deleted": "제거됨",
+            "Expired": "만료됨",
             "Identified": "감정됨",
             "Unidentified": "미감정",
             "MemberAdded": "추가됨",

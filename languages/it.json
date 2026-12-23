@@ -135,6 +135,10 @@
             "SheetMode": "Modalità scheda",
             "DescriptionChanged": "descrizione modificata",
             "ShowFull": "Mostra tutto il testo",
+            "GMOnly": {
+                "Secret": "Visibile solo al GM: il testo segreto è cambiato, sotto ci sono tutte le modifiche",
+                "Unidentified": "Visibile solo al GM: l'oggetto non è identificato"
+            },
             "HP": {
                 "Value": "PF",
                 "Max": "PF max",
@@ -149,6 +153,7 @@
             "Disabled": "disattivato",
             "Added": "aggiunto",
             "Deleted": "rimosso",
+            "Expired": "scaduto",
             "Identified": "identificato",
             "Unidentified": "non identificato",
             "MemberAdded": "aggiunto",

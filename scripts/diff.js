@@ -4,17 +4,35 @@ const MAX_WORD_CELLS = 250_000
 const MAX_CHAR_CELLS = 40_000
 const MIN_SIMILARITY = 0.5
 
-const words = (text) =>
-    String(text ?? '')
-        .split(/\s+/)
-        .filter(Boolean)
+const BREAK = '\n'
+const BLOCKS = 'p, div, section, li, tr, h1, h2, h3, h4, h5, h6, blockquote, br'
 
+const words = (text) => String(text ?? '').match(/\n|\S+/g) ?? []
+
+const normalize = (text) =>
+    text
+        .replace(/ *\n\s*/g, BREAK)
+        .replace(/ +/g, ' ')
+        .trim()
+
+/**
+ * Plain text of a description: all of it, without unrevealed secret blocks, and those blocks alone.
+ * Blocks and table rows go on separate lines, table cells are divided with "|".
+ */
 export function htmlToText(html) {
-    let text = String(html ?? '')
-    if (!text) return ''
-    text = text.replace(/<\/(p|div|li|tr|h[1-6]|blockquote)>|<br\s*\/?>/gi, ' ')
-    text = new DOMParser().parseFromString(text, 'text/html').body.textContent ?? ''
-    return text.replace(/\s+/g, ' ').trim()
+    const { body } = new DOMParser().parseFromString(String(html ?? '').replace(/\s+/g, ' '), 'text/html')
+    for (const node of body.querySelectorAll(BLOCKS)) {
+        const space = node.closest('td, th') ? ' ' : BREAK
+        node.before(space)
+        node.after(space)
+    }
+    for (const cell of body.querySelectorAll('td + td, td + th, th + td, th + th')) cell.before(' | ')
+
+    const full = normalize(body.textContent)
+    const secrets = [...body.querySelectorAll('section.secret:not(.revealed)')]
+    const secret = normalize(secrets.map((node) => node.textContent).join(BREAK))
+    secrets.forEach((node) => node.remove())
+    return { full, open: normalize(body.textContent), secret }
 }
 
 function lcsOps(a, b, maxCells) {
@@ -84,8 +102,9 @@ export function diffWords(before, after) {
     let add = 0
     let del = 0
     for (const [op, word] of flat) {
-        if (op === OP.ADD) add++
-        if (op === OP.DEL) del++
+        // Moving line breaks alone is not a change worth a message
+        if (op === OP.ADD && word !== BREAK) add++
+        if (op === OP.DEL && word !== BREAK) del++
         const last = runs[runs.length - 1]
         if (last && last[0] === op) last[1] += ` ${word}`
         else runs.push([op, word])

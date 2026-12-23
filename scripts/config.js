@@ -54,24 +54,6 @@ export const SETTING = {
     HIDE_OWN: 'hideOwnChanges',
 }
 
-/**
- * Settings that configure the module itself rather than the visibility of a specific kind of message.
- * They are not valid targets for a log message (see LOGGABLE_SETTINGS).
- */
-export const MODE_SETTINGS = new Set([
-    SETTING.NPC_MONITOR_MODE,
-    SETTING.PARTY_MONITOR,
-    SETTING.SHOW_AUTHOR_MARK,
-    SETTING.BATCH_MS,
-    SETTING.HIDE_OWN,
-])
-
-/**
- * Settings that control whether something is monitored, as opposed to the per-parameter
- * visibility settings. Only the latter are valid targets for a log message.
- */
-export const LOGGABLE_SETTINGS = Object.values(SETTING).filter((key) => !MODE_SETTINGS.has(key))
-
 export const NPC_MONITOR_MODE = {
     DISABLED: 'DISABLED',
     OWNED: 'OWNED',
@@ -85,8 +67,10 @@ export const VISIBILITY_MODE = {
     ALL: 'ALL',
 }
 
+/** Why a description change is shown to the GMs only, keys of ChatMessage.GMOnly */
+export const GM_ONLY_REASONS = ['Secret', 'Unidentified']
+
 export const LIMITS = {
-    KEY: 120,
     LABEL: 160,
     TEXT: 120,
 }
@@ -95,7 +79,6 @@ export const LIMITS = {
  * Every message describes one change of one of these kinds. The kind decides the icon, the way the change is drawn
  * (`type`), the color category of the left zone (`cat`) and which visibility setting it belongs to.
  * `pool`: shown as fractions (`1/2 → 2/3`). `inv`: going up is bad (death save failures), the delta color flips.
- * The GM rejects entries whose kind does not belong to the setting they were sent under.
  */
 export const KIND_META = {
     hp: { icon: 'fa-heart', setting: SETTING.MONITOR_HP, type: 'num', cat: 'health' },

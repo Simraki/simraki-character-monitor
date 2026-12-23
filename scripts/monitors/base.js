@@ -23,15 +23,6 @@ export class BaseMonitor {
         return null
     }
 
-    _getEntityUUID(entity) {
-        if ('uuid' in entity) return entity.uuid
-        throw new Error('UUID not found in entity')
-    }
-
-    _isValidActorType(actor) {
-        return isMonitoredActor(actor)
-    }
-
     async _safe(label, fn) {
         try {
             await fn()
@@ -49,7 +40,7 @@ export class BaseMonitor {
     extractStash(entity, update, options) {
         return {}
     }
-    processChanges(entity, oldValues, userId) {
+    processChanges(entity, oldValues) {
         return Promise.resolve()
     }
 
@@ -80,13 +71,13 @@ export class BaseMonitor {
             if (!this._hasRelevantKeys(update)) return
 
             const actor = this._getEntityActor(entity)
-            if (!this._isValidActorType(actor)) return
+            if (!isMonitoredActor(actor)) return
             if (!this.isRelevantEntity(entity, update, options)) return
 
             const stash = this.extractStash(entity, update, options)
             if (!stash || Object.keys(stash).length === 0) return
 
-            this._stashOldValues(this._getEntityUUID(entity), stash)
+            this._stashOldValues(entity.uuid, stash)
         })
     }
 
@@ -94,28 +85,29 @@ export class BaseMonitor {
         return this._safe('update', async () => {
             if (userId !== game.user.id) return
 
-            const uuid = this._getEntityUUID(entity)
-            const stash = this._takeOldValues(uuid)
-            if (!stash) return
-
-            const actor = this._getEntityActor(entity)
-            if (!this._isValidActorType(actor)) return
-
-            const pending = this._queue.get(uuid) ?? { old: {}, timer: null, userId }
-
-            if (pending.timer) clearTimeout(pending.timer)
-
-            for (const k in stash) {
-                if (pending.old[k] === undefined) pending.old[k] = stash[k]
-            }
-
-            pending.timer = setTimeout(() => {
-                this._queue.delete(uuid)
-                this._safe(`processChanges (${uuid})`, () => this.processChanges(entity, pending.old, pending.userId))
-            }, this.debounceMs)
-
-            this._queue.set(uuid, pending)
+            if (!isMonitoredActor(this._getEntityActor(entity))) return
+            this._schedule(entity)
         })
+    }
+
+    _schedule(entity) {
+        const uuid = entity.uuid
+        const stash = this._takeOldValues(uuid)
+        if (!stash && !this._queue.has(uuid)) return
+
+        const pending = this._queue.get(uuid) ?? { old: {}, timer: null }
+        if (pending.timer) clearTimeout(pending.timer)
+
+        for (const k in stash) {
+            if (pending.old[k] === undefined) pending.old[k] = stash[k]
+        }
+
+        pending.timer = setTimeout(() => {
+            this._queue.delete(uuid)
+            this._safe(`processChanges (${uuid})`, () => this.processChanges(entity, pending.old))
+        }, this.debounceMs)
+
+        this._queue.set(uuid, pending)
     }
 
     _onCreate(entity, options, userId) {
@@ -123,7 +115,7 @@ export class BaseMonitor {
             if (userId !== game.user.id) return
 
             const actor = this._getEntityActor(entity)
-            if (!this._isValidActorType(actor)) return
+            if (!isMonitoredActor(actor)) return
 
             await this.onCreateEntity(entity, actor, userId)
         })
@@ -133,15 +125,18 @@ export class BaseMonitor {
         return this._safe('delete', async () => {
             if (userId !== game.user.id) return
 
-            const uuid = this._getEntityUUID(entity)
+            const uuid = entity.uuid
             const pending = this._queue.get(uuid)
             if (pending?.timer) clearTimeout(pending.timer)
             this._queue.delete(uuid)
             this._takeOldValues(uuid)
 
             const actor = this._getEntityActor(entity)
-            if (!this._isValidActorType(actor)) return
+            if (!isMonitoredActor(actor)) return
 
+            if (pending) {
+                await this._safe(`processChanges (${uuid})`, () => this.processChanges(entity, pending.old))
+            }
             await this.onDeleteEntity(entity, actor, userId)
         })
     }

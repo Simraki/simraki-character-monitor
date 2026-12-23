@@ -126,7 +126,7 @@ li.chat-message.scm-msg .message-content {
 .scm-name {
     min-width: 0;
     overflow: hidden;
-    color: #FFFFFFDB;
+    color: #ffffffdb;
     font-size: var(--scm-fs-s);
     font-weight: 500;
     white-space: nowrap;
@@ -142,8 +142,8 @@ li.chat-message.scm-msg .message-content {
     min-width: 13px;
     height: 11px;
     padding: 0 3px;
-    color: #FFFFFF9E;
-    background: #0000003D;
+    color: #ffffff9e;
+    background: #0000003d;
     border-radius: 0 0 0 3px;
     pointer-events: none;
 }
@@ -209,6 +209,13 @@ li.chat-message.scm-msg .message-content {
     color: var(--scm-dn);
 }
 
+/* why the message is for the GMs only */
+.scm-reason {
+    display: block;
+    color: var(--scm-muted);
+    font-size: var(--scm-fs-s);
+}
+
 /* description diff */
 li.chat-message.scm-msg .scm-tog {
     display: grid;
@@ -233,7 +240,7 @@ li.chat-message.scm-msg .scm-tog {
 
 li.chat-message.scm-msg .scm-tog:hover {
     color: var(--scm-ink);
-    background: #FFFFFF0F;
+    background: #ffffff0f;
 }
 
 .scm-tog i {
@@ -255,6 +262,7 @@ li.chat-message.scm-msg .scm-tog:hover {
     background: color-mix(in oklab, var(--scm-c) 10%, var(--scm-card));
     font-size: var(--scm-fs-s);
     line-height: 1.45;
+    white-space: pre-line;
     overflow-wrap: anywhere;
 }
 

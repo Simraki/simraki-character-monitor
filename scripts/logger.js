@@ -1,20 +1,20 @@
-import { SETTING, VISIBILITY_MODE } from './config.js'
+import { KIND_META, SETTING } from './config.js'
 import { SocketHandler } from './socket.js'
-import { getSetting } from './utils.js'
+import { getSetting, isMonitorEnabled } from './utils.js'
 
 export class Logger {
     static #pending = new Map()
 
-    static log(actor, settingKey, entry) {
+    static log(actor, entry) {
         if (!actor || !entry) return
-        if (getSetting(settingKey) === VISIBILITY_MODE.DISABLED) return
+        if (!isMonitorEnabled(KIND_META[entry.kind].setting)) return
 
         let batch = Logger.#pending.get(actor.uuid)
         if (!batch) {
-            batch = { items: [], timer: setTimeout(() => Logger.#flush(actor.uuid), getSetting(SETTING.BATCH_MS)) }
+            batch = { entries: [], timer: setTimeout(() => Logger.#flush(actor.uuid), getSetting(SETTING.BATCH_MS)) }
             Logger.#pending.set(actor.uuid, batch)
         }
-        batch.items.push({ settingKey, entry })
+        batch.entries.push(entry)
     }
 
     static #flush(actorUuid) {
@@ -22,6 +22,6 @@ export class Logger {
         Logger.#pending.delete(actorUuid)
         if (!batch) return
 
-        SocketHandler.send(actorUuid, batch.items)
+        SocketHandler.send(actorUuid, batch.entries)
     }
 }

@@ -135,6 +135,10 @@
             "SheetMode": "Bogenmodus",
             "DescriptionChanged": "Beschreibung geändert",
             "ShowFull": "Ganzen Text zeigen",
+            "GMOnly": {
+                "Secret": "Nur für die SL sichtbar: Geheimer Text geändert, alle Änderungen unten",
+                "Unidentified": "Nur für die SL sichtbar: Gegenstand nicht identifiziert"
+            },
             "HP": {
                 "Value": "TP",
                 "Max": "Max. TP",
@@ -149,6 +153,7 @@
             "Disabled": "deaktiviert",
             "Added": "hinzugefügt",
             "Deleted": "entfernt",
+            "Expired": "abgelaufen",
             "Identified": "identifiziert",
             "Unidentified": "unidentifiziert",
             "MemberAdded": "hinzugefügt",

@@ -1,10 +1,9 @@
-import { LOGGABLE_SETTINGS, MODULE_ID, VISIBILITY_MODE } from './config.js'
+import { KIND_META, MODULE_ID } from './config.js'
 import { sanitizeEntry } from './entries.js'
 import { MessageWriter } from './messages.js'
-import { getSetting, isMonitoredActor } from './utils.js'
+import { isMonitorEnabled, isMonitoredActor } from './utils.js'
 
 const HANDLER_NAME = 'appendMonitorEntries'
-const ALLOWED_SETTINGS = new Set(LOGGABLE_SETTINGS)
 
 export class SocketHandler {
     static socket = null
@@ -18,8 +17,8 @@ export class SocketHandler {
         })
     }
 
-    static async send(actorUuid, items) {
-        const payload = { actorUuid, items }
+    static async send(actorUuid, entries) {
+        const payload = { actorUuid, entries }
         try {
             const activeGM = game.users.activeGM
             if (!activeGM) return
@@ -43,14 +42,14 @@ export class SocketHandler {
                 return
             }
 
-            const { actorUuid, items } = payload
+            const { actorUuid, entries: rawEntries } = payload
             if (typeof actorUuid !== 'string' || !actorUuid) {
                 SocketHandler.#reject('invalid actor uuid', senderId)
                 return
             }
 
-            if (!Array.isArray(items) || !items.length) {
-                SocketHandler.#reject('invalid items', senderId)
+            if (!Array.isArray(rawEntries) || !rawEntries.length) {
+                SocketHandler.#reject('invalid entries', senderId)
                 return
             }
 
@@ -66,16 +65,13 @@ export class SocketHandler {
 
             const ts = Date.now()
             const entries = []
-            for (const item of items) {
-                const settingKey = item?.settingKey
-                if (!ALLOWED_SETTINGS.has(settingKey)) continue
-                if (getSetting(settingKey) === VISIBILITY_MODE.DISABLED) continue
-
-                const entry = sanitizeEntry(item.entry, settingKey)
+            for (const raw of rawEntries) {
+                const entry = sanitizeEntry(raw)
                 if (!entry) {
                     SocketHandler.#reject('invalid entry', senderId)
                     continue
                 }
+                if (!isMonitorEnabled(KIND_META[entry.kind].setting)) continue
                 entry.ts = ts
                 entry.by = sender.id
                 entries.push(entry)

@@ -30,6 +30,11 @@ Every monitored parameter has one of four visibility levels:
 
 Most parameters default to **GM Only**
 
+### A GM Must Be Online
+
+Messages are created by the GM's client. Changes made while no GM is connected are not logged, and they do not appear in
+the chat later.
+
 ### NPC Sheet Monitoring
 
 The **NPC Monitoring** setting extends monitoring beyond player characters:
@@ -58,14 +63,18 @@ items in the shared inventory, each with its own visibility setting.
 - Spell slots, including pact magic
 - Spell preparation (prepared, not prepared, always prepared)
 - Items: added and removed, quantity, equipped, attunement, identification, charges, moves between containers
-- Item names and descriptions
-- Active effects: added, removed, enabled, disabled
+- Item names and descriptions. Changes in secret blocks and in descriptions of unidentified items go to GMs only, in
+  separate message
+- Active effects: added, removed, enabled, disabled, expired
 - Inspiration
 - Death save successes and failures
 - Sheet mode (play / edit)
 - Party members (party sheets only)
 
-*Spells and features are also included in the "Item"*
+_Spells and features are also included in the "Item"_
+
+Armor class, maximum HP, maximum spell slots and ability scores are also logged when an item or an active effect changes
+them.
 
 ---
 
@@ -76,7 +85,7 @@ Each change creates a two-zone chat message:
 - **Left zone**: Color-coded by category (health, defense, magic, gear, skills, wealth, inspiration, effects, other)
   with an icon and a short character name. Hovering anywhere over the left zone shows a tooltip with the full character
   name, who made the edit, and when.
-    - **Author mark**: A corner crown (GM) or person-pen (player) badge indicates edits made by someone else
+  - **Author mark**: A corner crown (GM) or person-pen (player) badge indicates edits made by someone else
 - **Right zone**: Shows the change (e.g., `HP 15 → 10 -5`, `Candle 1/2 → 2/3 +1/+1`, `Stealth: Proficient → Expertise`).
   Old values appear smaller; deltas are green or red and hidden if ≥ 10,000. Pools display as fractions, and long values
   wrap to the next line.
@@ -120,11 +129,11 @@ module after confirmation
 This module is based on ideas and prior work from:
 
 - jessev14 & enso
-    - https://github.com/jessev14/dnd5e-character-monitor
+  - https://github.com/jessev14/dnd5e-character-monitor
 - Shr1mps
-    - https://github.com/Shr1mps/dnd5e-character-monitor
+  - https://github.com/Shr1mps/dnd5e-character-monitor
 - nschoenwald
-    - https://github.com/nschoenwald/tiny-hp-monitor
+  - https://github.com/nschoenwald/tiny-hp-monitor
 
 ---
 

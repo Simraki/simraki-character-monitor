@@ -135,6 +135,10 @@
             "SheetMode": "角色卡模式",
             "DescriptionChanged": "描述已修改",
             "ShowFull": "显示全文",
+            "GMOnly": {
+                "Secret": "仅GM可见：秘密文本已修改，所有改动见下方",
+                "Unidentified": "仅GM可见：物品未鉴定"
+            },
             "HP": {
                 "Value": "生命值",
                 "Max": "最大生命值",
@@ -149,6 +153,7 @@
             "Disabled": "已禁用",
             "Added": "已添加",
             "Deleted": "已移除",
+            "Expired": "已过期",
             "Identified": "已鉴定",
             "Unidentified": "未鉴定",
             "MemberAdded": "已加入",

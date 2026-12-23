@@ -14,7 +14,8 @@ Hooks.once('init', () => {
 })
 
 Hooks.once('ready', () => {
-    for (const Monitor of [ActorMonitor, ItemMonitor, EffectMonitor]) {
+    // ActorMonitor is the last one: the chat shows a changed item or effect first, then what it did to the actor
+    for (const Monitor of [ItemMonitor, EffectMonitor, ActorMonitor]) {
         try {
             new Monitor()
         } catch (err) {

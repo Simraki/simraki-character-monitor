@@ -61,6 +61,7 @@ export function isMonitorEnabled(key) {
 export function isMonitoredActor(actor) {
     if (!actor) return false
     if (!(actor instanceof foundry.documents.Actor)) return false
+    if (actor.pack) return false
     if (actor.type === 'character') return true
 
     if (actor.type === 'npc') {
@@ -80,23 +81,6 @@ export function isMonitoredActor(actor) {
 export function getWhisperRecipients(mode, actor) {
     if (mode === VISIBILITY_MODE.ALL) return []
 
-    const whisper = new Set(game.users.filter((u) => u.isGM).map((u) => u.id))
-
-    if (mode === VISIBILITY_MODE.OWNER && actor?.ownership) {
-        const defaultOwnership = actor.ownership.default
-
-        if (defaultOwnership === CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) {
-            game.users.filter((u) => !u.isGM).forEach((u) => whisper.add(u.id))
-        } else {
-            Object.entries(actor.ownership).forEach(([userId, level]) => {
-                if (userId === 'default' || level !== CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER) return
-                const user = game.users.get(userId)
-                if (user && !user.isGM) {
-                    whisper.add(userId)
-                }
-            })
-        }
-    }
-
-    return Array.from(whisper)
+    const owners = mode === VISIBILITY_MODE.OWNER
+    return game.users.filter((u) => u.isGM || (owners && actor.testUserPermission(u, 'OWNER'))).map((u) => u.id)
 }

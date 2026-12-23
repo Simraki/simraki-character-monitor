@@ -22,6 +22,7 @@ const foundryKeys = [
 ]
 
 export default defineConfig([
+    { ignores: ['package-lock.json'] },
     {
         files: ['**/*.{js,mjs,cjs}'],
         plugins: { js },
@@ -31,10 +32,19 @@ export default defineConfig([
         },
     },
     { files: ['**/*.json'], plugins: { json }, language: 'json/json', extends: ['json/recommended'] },
-    { files: ['**/*.css'], plugins: { css }, language: 'css/css', extends: ['css/recommended'] },
+    {
+        files: ['**/*.css'],
+        plugins: { css },
+        language: 'css/css',
+        extends: ['css/recommended'],
+        rules: {
+            'css/use-baseline': ['error', { available: 'newly' }],
+            'css/no-important': 'off',
+        },
+    },
     {
         rules: {
-            'no-unused-vars': 'warn',
+            'no-unused-vars': ['warn', { args: 'none' }],
             'no-undef': 'error',
             'no-console': ['error', { allow: ['error'] }],
         },

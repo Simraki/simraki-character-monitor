@@ -135,6 +135,10 @@
             "SheetMode": "Mode de la fiche",
             "DescriptionChanged": "description modifiée",
             "ShowFull": "Afficher tout le texte",
+            "GMOnly": {
+                "Secret": "Visible uniquement par le MJ : le texte secret a changé, toutes les modifications sont ci-dessous",
+                "Unidentified": "Visible uniquement par le MJ : l'objet n'est pas identifié"
+            },
             "HP": {
                 "Value": "PV",
                 "Max": "PV max",
@@ -149,6 +153,7 @@
             "Disabled": "désactivé",
             "Added": "ajouté",
             "Deleted": "retiré",
+            "Expired": "expiré",
             "Identified": "identifié",
             "Unidentified": "non identifié",
             "MemberAdded": "ajouté",

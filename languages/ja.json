@@ -135,6 +135,10 @@
             "SheetMode": "シートモード",
             "DescriptionChanged": "説明を変更",
             "ShowFull": "全文を表示",
+            "GMOnly": {
+                "Secret": "GMにのみ表示: 秘密のテキストが変更されました。すべての変更は以下のとおりです",
+                "Unidentified": "GMにのみ表示: 未識別のアイテムです"
+            },
             "HP": {
                 "Value": "HP",
                 "Max": "最大HP",
@@ -149,6 +153,7 @@
             "Disabled": "無効",
             "Added": "追加",
             "Deleted": "削除",
+            "Expired": "期限切れ",
             "Identified": "識別済み",
             "Unidentified": "未識別",
             "MemberAdded": "追加",

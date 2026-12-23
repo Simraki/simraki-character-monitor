@@ -1,7 +1,7 @@
 import { BaseMonitor } from './base.js'
 import { Logger } from '../logger.js'
 import { state } from '../entries.js'
-import { isMonitorEnabled, truncateName } from '../utils.js'
+import { isMonitorEnabled, truncateName, will } from '../utils.js'
 import { MODULE_ID, SETTING } from '../config.js'
 
 export class EffectMonitor extends BaseMonitor {
@@ -13,7 +13,7 @@ export class EffectMonitor extends BaseMonitor {
     }
 
     _hasRelevantKeys(update) {
-        return 'disabled' in update
+        return 'disabled' in update || will(update, 'duration.expired')
     }
 
     extractStash(effect, update) {
@@ -23,29 +23,27 @@ export class EffectMonitor extends BaseMonitor {
         if ('disabled' in update) {
             stash.disabled = effect.disabled ?? false
         }
+        if (will(update, 'duration.expired')) {
+            stash.expired = effect.duration.expired ?? false
+        }
         return stash
     }
 
-    /** @param {'Enabled'|'Disabled'|'Added'|'Deleted'} action */
+    /** @param {'Enabled'|'Disabled'|'Added'|'Deleted'|'Expired'} action */
     _log(effect, actor, action) {
-        const on = action === 'Enabled' || action === 'Added'
+        if (effect.parent !== actor && !effect.transfer) return
+
         const ref = action === 'Deleted' ? undefined : effect.uuid
         Logger.log(
             actor,
-            SETTING.MONITOR_EFFECTS,
-            state(
-                'effect',
-                `ae:${effect.uuid}`,
-                truncateName(effect.name),
-                _loc(`${MODULE_ID}.ChatMessage.${action}`),
-                { on, ref },
-            ),
+            state('effect', truncateName(effect.name), _loc(`${MODULE_ID}.ChatMessage.${action}`), { ref }),
         )
     }
 
     async processChanges(effect, old) {
+        const actor = this._getEntityActor(effect)
+        if (old.expired === false && effect.duration.expired) this._log(effect, actor, 'Expired')
         if (old.disabled !== undefined && effect.disabled !== old.disabled) {
-            const actor = this._getEntityActor(effect)
             this._log(effect, actor, effect.disabled ? 'Disabled' : 'Enabled')
         }
     }
@@ -57,6 +55,8 @@ export class EffectMonitor extends BaseMonitor {
 
     async onDeleteEntity(effect, actor) {
         if (!isMonitorEnabled(SETTING.MONITOR_EFFECTS)) return
+        // Out of combat dnd5e deletes an effect right after it expires
+        if (effect.duration.expired) return
         this._log(effect, actor, 'Deleted')
     }
 }
